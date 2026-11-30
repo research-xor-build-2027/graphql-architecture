@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Tier {
+  DEVELOPMENT
+  STAGING
+  PRODUCTION
+}
+
+enum DeploymentStatus {
+  PENDING
+  IN_PROGRESS
+  SUCCEEDED
+  FAILED
+  ROLLED_BACK
+}
+
+model Service {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  description String?
+  repoUrl     String?
+  ownerTeam   String
+  createdAt   DateTime     @default(now())
+  deployments Deployment[]
+}
+
+model Environment {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  region      String
+  tier        Tier
+  createdAt   DateTime     @default(now())
+  deployments Deployment[]
+}
+
+model Deployment {
+  id            String           @id @default(cuid())
+  version       String
+  status        DeploymentStatus @default(PENDING)
+  createdAt     DateTime         @default(now())
+  finishedAt    DateTime?
+  serviceId     String
+  service       Service          @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  environmentId String
+  environment   Environment      @relation(fields: [environmentId], references: [id], onDelete: Cascade)
+
+  @@index([serviceId, environmentId, createdAt])
+}

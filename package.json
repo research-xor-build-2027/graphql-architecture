@@ -1,0 +1,48 @@
+{
+  "name": "graphql-architecture",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "postinstall": "prisma generate",
+    "setup": "npm run env:init && npm run db:migrate && npm run db:seed",
+    "env:init": "node -e \"const fs=require('fs');if(fs.existsSync('.env')){console.log('.env already exists, skipping')}else{fs.copyFileSync('.env.example','.env');console.log('Created .env from .env.example')}\"",
+    "db:migrate": "prisma migrate dev && prisma generate",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio",
+    "my-script": "tsx scripts/my-script.ts",
+    "lint-fix": "eslint . --fix"
+  },
+  "dependencies": {
+    "@apollo/client": "^4.3.8",
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "graphql": "^16.15.0",
+    "graphql-yoga": "^5.24.6",
+    "lint-fix": "^0.24.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@eslint-react/eslint-plugin": "^5.30.7",
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.4.6",
+    "globals": "^17.14.0",
+    "jiti": "^2.7.0",
+    "prisma": "^7.10.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "typescript-eslint": "^8.74.0"
+  }
+}
