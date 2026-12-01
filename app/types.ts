@@ -4,18 +4,32 @@ export interface ZenhubIssue {
   title: string;
   state: string;
   estimate: { value: number } | null;
+  pullRequest: boolean;
+  createdAt: string;
+  closedAt: string;
+  updatedAt: string;
+  body: string;
+  issueType: string;
 }
 
-export interface WorkspaceIssuesResponse {
+export interface WorkspaceResponse {
   data?: {
     workspace: {
       name: string;
-      issues: {
-        nodes: ZenhubIssue[];
-        pageInfo: {
-          hasNextPage: boolean;
-          endCursor: string | null;
-        };
+    };
+  };
+  errors?: Array<{ message: string }>;
+}
+
+export interface ZenHubResponse {
+  name?: string;
+  data?: {
+    searchClosedIssues: {
+      totalCount: number,
+      nodes: ZenhubIssue[];
+      pageInfo: {
+        hasNextPage: boolean;
+        endCursor: string | null;
       };
     };
   };

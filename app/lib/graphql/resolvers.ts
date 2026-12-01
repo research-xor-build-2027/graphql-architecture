@@ -4,6 +4,8 @@ import type {
 import { prisma } from "@/app/lib/prisma";
 
 const MAX_LIMIT = 200;
+const codeOk = "200"
+const codeCreated = "201"
 
 const clampLimit = (limit?: number | null) =>
   Math.min(Math.max(limit ?? 20, 1), MAX_LIMIT);
@@ -24,16 +26,18 @@ export const resolvers = {
   Query: {
     readZenhubIssue: async () => {
       const issues = await prisma.zenhubIssue.findMany({ orderBy: { number: "asc" }, take: clampLimit(10) });
-      return { issues, code: "200", message: "OK" };
+      return { issues, code: codeOk, message: "OK" };
     },
   },
   Mutation: {
     createZenhubIssue: async (
       _: unknown,
-      { input }: { input: { id: string, number: number; title: string; state: string; estimate?: number } },
+      { input }: { input: { id: string, number: number, title: string, state: string, 
+        createdAt: string, closedAt: string, updatedAt: string, body: string, issueType: string,
+        pullRequest: boolean, estimate?: number } },
     ) => {
       await prisma.zenhubIssue.create({ data: input });
-      return { code: "201", message: "Zenhub issue successfully created" };
+      return { code: codeCreated, message: "Zenhub issue successfully created" };
     },
   },
 };

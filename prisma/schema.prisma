@@ -11,16 +11,19 @@ model WorkSpace {
   id        String        @id @default(cuid())
   createdAt DateTime      @default(now())
   name      String
-  issue     ZenhubIssue[]
 }
 
 model ZenhubIssue {
   id          String     @id
-  createdAt   DateTime   @default(now())
   number      Int
   title       String
   state       String
   estimate    Int?
-  workSpace   WorkSpace? @relation(fields: [workSpaceId], references: [id])
+  pullRequest Boolean
+  createdAt   DateTime
+  closedAt    DateTime
+  updatedAt   DateTime
+  body        String?
+  issueType   String?
   workSpaceId String?
 }
