@@ -19,10 +19,10 @@ export const typeDefs = /* GraphQL */ `
     state: String
     id: ID
     estimate: Int
-    pullRequest: boolean
-    createdAt: ISO8601DateTime
-    closedAt: ISO8601DateTime
-    updatedAt: ISO8601DateTime
+    pullRequest: Boolean
+    createdAt: DateTime
+    closedAt: DateTime
+    updatedAt: DateTime
     body: String
     issueType: String
     workSpaceId: String

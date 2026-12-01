@@ -8,7 +8,7 @@ const codeOk = "200"
 const codeCreated = "201"
 
 const clampLimit = (limit?: number | null) =>
-  Math.min(Math.max(limit ?? 20, 1), MAX_LIMIT);
+  Math.min(Math.max(limit ?? 50, 1), MAX_LIMIT);
 
 const DateTime = new GraphQLScalarType<Date, string>({
   name: "DateTime",
@@ -25,7 +25,7 @@ export const resolvers = {
   DateTime,
   Query: {
     readZenhubIssue: async () => {
-      const issues = await prisma.zenhubIssue.findMany({ orderBy: { number: "asc" }, take: clampLimit(10) });
+      const issues = await prisma.zenhubIssue.findMany({ orderBy: { number: "asc" }, take: clampLimit(30) });
       return { issues, code: codeOk, message: "OK" };
     },
   },

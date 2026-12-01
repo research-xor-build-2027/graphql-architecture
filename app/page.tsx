@@ -7,12 +7,12 @@ const READ_ISSUES = /* GraphQL */ `
       readZenhubIssue {
         code
         message
-        issues { id number title state estimate }
+        issues { id number title state estimate pullRequest workSpaceId issueType createdAt }
       }
     }
   `;
 
-type IssueType = { id: string; number: number; title: string; state: string; estimate: number | null };
+type IssueType = { id: string; number: number; title: string; state: string; estimate: number | null; workSpaceId: string; issueType: string; createdAt: string };
 
 export default async function Home() {
   const result = await graphql({ schema, source: READ_ISSUES });
