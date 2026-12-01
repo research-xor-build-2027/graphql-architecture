@@ -4,10 +4,24 @@ import { PrismaClient } from "../generated/prisma/client";
 
 import { WorkspaceIssuesResponse, ZenhubIssue } from "@/app/types";
 import "dotenv/config";
+import Bottleneck from "bottleneck";
+
 
 const ZENHUB_PUBLIC_LINK = process.env.ZENHUB_PUBLIC_LINK;
 const API_TOKEN = process.env.ZENHUB_API_TOKEN;
 const WORKSPACE_TOKEN = process.env.ZENHUB_WORKSPACE_ID
+
+const Prisma = new PrismaClient({
+  adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL ?? "file:./dev.db" }),
+});
+
+const limiter = new Bottleneck({
+  maxConcurrent: 3,
+  minTime: 5,
+  reservoir: 80,
+  reservoirRefreshAmount: 80,
+  reservoirRefreshInterval: 60_000,
+});
 
 async function fetchWorkspaceIssues(workspaceId: string, afterCursor?: string) {
   if (!API_TOKEN) {
@@ -18,7 +32,7 @@ async function fetchWorkspaceIssues(workspaceId: string, afterCursor?: string) {
     query workspaceIssues($workspaceId: ID!, $after: String) {
       workspace(id: $workspaceId) {
         name
-        issues(first: 10, after: $after) {
+        issues(first: 50, after: $after) {
           totalCount
           nodes {
             id
@@ -66,10 +80,6 @@ async function fetchWorkspaceIssues(workspaceId: string, afterCursor?: string) {
   }
 }
 
-const Prisma = new PrismaClient({
-  adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL ?? "file:./dev.db" }),
-});
-
 async function main() {
   await Prisma.zenhubIssue.deleteMany();
   await Prisma.workSpace.deleteMany();
@@ -79,7 +89,7 @@ async function main() {
     let after: string | undefined = undefined;
     const entries: ZenhubIssue[] = []
     while(hasNextPage) {
-      const response = await fetchWorkspaceIssues(WORKSPACE_TOKEN, after);
+      const response = await limiter.schedule(() => fetchWorkspaceIssues(WORKSPACE_TOKEN, after));
       const workspace_name  = await Prisma.workSpace.findFirst({
         where: {
           name: response?.name,
@@ -116,8 +126,8 @@ async function main() {
 }
 
 main()
-  .catch((e) => {
-    console.error(e);
+  .catch((error) => {
+    console.error(error);
     process.exit(1);
   })
   .finally(() => Prisma.$disconnect());
