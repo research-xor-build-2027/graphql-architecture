@@ -2,44 +2,112 @@ import "dotenv/config";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../generated/prisma/client";
 
-const prisma = new PrismaClient({
+import { WorkspaceIssuesResponse, ZenhubIssue } from "@/app/types";
+import "dotenv/config";
+
+const ZENHUB_PUBLIC_LINK = process.env.ZENHUB_PUBLIC_LINK;
+const API_TOKEN = process.env.ZENHUB_API_TOKEN;
+const WORKSPACE_TOKEN = process.env.ZENHUB_WORKSPACE_ID
+
+async function fetchWorkspaceIssues(workspaceId: string, afterCursor?: string) {
+  if (!API_TOKEN) {
+    throw new Error('Missing API_TOKEN environment variable');
+  }
+
+  const query = `
+    query GetWorkspaceIssues($workspaceId: ID!, $after: String) {
+      workspace(id: $workspaceId) {
+        name
+        issues(first: 50, after: $after) {
+          nodes {
+            id
+            number
+            title
+            state
+            estimate {
+              value
+            }
+          }
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
+        }
+      }
+    }
+  `;
+  if (ZENHUB_PUBLIC_LINK) {
+    const response = await fetch(ZENHUB_PUBLIC_LINK, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${API_TOKEN}`,
+      },
+      body: JSON.stringify({
+        query,
+        variables: {
+          workspaceId,
+          after: afterCursor ?? null,
+        },
+      }),
+    });
+    if (!response.ok) {
+      throw new Error(`Zenhub API HTTP error with status: ${response.status}`);
+    }
+  
+    const result: WorkspaceIssuesResponse = await response.json();
+  
+    if (result.errors) {
+      throw new Error(`GraphQL error with ${JSON.stringify(result.errors)}`);
+    }
+  
+    return result.data?.workspace;
+  }
+}
+
+const Prisma = new PrismaClient({
   adapter: new PrismaBetterSqlite3({ url: process.env.DATABASE_URL ?? "file:./dev.db" }),
 });
 
 async function main() {
-  await prisma.deployment.deleteMany();
-  await prisma.service.deleteMany();
-  await prisma.environment.deleteMany();
+  await Prisma.zenhubIssue.deleteMany();
+  await Prisma.workSpace.deleteMany();
 
-  const [dev, staging, prod] = await Promise.all([
-    prisma.environment.create({ data: { name: "dev", region: "us-east-1", tier: "DEVELOPMENT" } }),
-    prisma.environment.create({ data: { name: "staging", region: "us-east-1", tier: "STAGING" } }),
-    prisma.environment.create({ data: { name: "production", region: "us-west-2", tier: "PRODUCTION" } }),
-  ]);
-
-  const [api, web] = await Promise.all([
-    prisma.service.create({
-      data: { name: "api-gateway", ownerTeam: "platform", description: "Public API entrypoint" },
-    }),
-    prisma.service.create({
-      data: { name: "web-frontend", ownerTeam: "web", description: "Customer-facing web app" },
-    }),
-  ]);
-
-  const now = Date.now();
-  const minutesAgo = (m: number) => new Date(now - m * 60_000);
-
-  await prisma.deployment.createMany({
-    data: [
-      { serviceId: api.id, environmentId: dev.id, version: "1.4.0", status: "SUCCEEDED", createdAt: minutesAgo(300), finishedAt: minutesAgo(295) },
-      { serviceId: api.id, environmentId: staging.id, version: "1.4.0", status: "SUCCEEDED", createdAt: minutesAgo(200), finishedAt: minutesAgo(194) },
-      { serviceId: api.id, environmentId: prod.id, version: "1.4.0", status: "IN_PROGRESS", createdAt: minutesAgo(10) },
-      { serviceId: web.id, environmentId: staging.id, version: "2.0.1", status: "FAILED", createdAt: minutesAgo(90), finishedAt: minutesAgo(85) },
-      { serviceId: web.id, environmentId: prod.id, version: "2.0.0", status: "SUCCEEDED", createdAt: minutesAgo(1440), finishedAt: minutesAgo(1432) },
-    ],
-  });
-
-  console.log("Seeded 3 environments, 2 services, 5 deployments.");
+  if (WORKSPACE_TOKEN) {
+    let hasNextPage = true
+    let after: string | undefined = undefined;
+    while(hasNextPage) {
+      const workspace = await fetchWorkspaceIssues(WORKSPACE_TOKEN, after);
+      const workspace_name  = await Prisma.workSpace.findFirst({
+        where: {
+          name: workspace?.name,
+        },
+      })
+      if (!workspace_name && workspace?.name) {
+        await Prisma.workSpace.create({
+          data: {
+            name: workspace?.name,
+          },
+        })
+      }
+      const entries: ZenhubIssue[] | undefined = workspace?.issues.nodes
+      if (entries) {
+        await Prisma.zenhubIssue.createMany({
+          data: entries.map((entry) => ({
+            ...entry,
+            estimate: entry?.estimate ? entry?.estimate?.value : -1,
+            workSpaceId: workspace_name?.id
+          })),
+        })
+      }
+      hasNextPage = workspace?.issues?.pageInfo?.hasNextPage ? workspace?.issues?.pageInfo?.hasNextPage : false
+      if (hasNextPage) {
+        after = workspace?.issues?.pageInfo?.endCursor ? workspace?.issues?.pageInfo?.endCursor : undefined
+      }
+    }
+  const all_issues = await Prisma.zenhubIssue.findMany();
+  console.log(all_issues.length)
+  }
 }
 
 main()
@@ -47,4 +115,4 @@ main()
     console.error(e);
     process.exit(1);
   })
-  .finally(() => prisma.$disconnect());
+  .finally(() => Prisma.$disconnect());
