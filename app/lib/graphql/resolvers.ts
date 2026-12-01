@@ -22,26 +22,18 @@ const DateTime = new GraphQLScalarType<Date, string>({
 export const resolvers = {
   DateTime,
   Query: {
-    services: () => prisma.zenhubIssue.findMany({ orderBy: { number: "asc" } }),
+    readZenhubIssue: async () => {
+      const issues = await prisma.zenhubIssue.findMany({ orderBy: { number: "asc" }, take: clampLimit(10) });
+      return { issues, code: "200", message: "OK" };
+    },
   },
-
   Mutation: {
-    createZenhubIssue: (
+    createZenhubIssue: async (
       _: unknown,
-      { input }: { input: { number: number; title: string; state: string; id: string; estimate?: number} },
-    ) => prisma.zenhubIssue.create({ data: input }),
-  },
-
-  Service: {
-    deployments: (number: number, { limit }: { limit?: number }) =>
-      prisma.zenhubIssue.findMany({
-        where: { number: number },
-        orderBy: { createdAt: "desc" },
-        take: clampLimit(limit),
-      }),
-  },
-
-  Environment: {
-
+      { input }: { input: { number: number; title: string; state: string; estimate?: number } },
+    ) => {
+      await prisma.zenhubIssue.create({ data: input });
+      return { code: "201", message: "Zenhub issue successfully created" };
+    },
   },
 };

@@ -2,16 +2,33 @@ export const typeDefs = /* GraphQL */ `
   scalar DateTime
 
   input CreateZenhubIssueInput {
-    number: number
-    title: string
-    state: string
-    id: string
-    estimate: number
+    number: Int!
+    title: String!
+    state: String!
+    estimate: Int
   }
 
   type CreateZenhubIssueOutput {
-    code
-    message
+    code: String
+    message: String
+  }
+
+  type ZenHubIssue {
+    number: Int
+    title: String
+    state: String
+    id: ID
+    estimate: Int
+  }
+
+  type ReadZenhubIssueOutput {
+    issues: [ZenHubIssue]
+    code: String
+    message: String
+  }
+
+  type Query {
+    readZenhubIssue: ReadZenhubIssueOutput
   }
 
   type Mutation {
