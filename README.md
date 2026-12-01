@@ -1,4 +1,4 @@
-This is a Next.js project.
+Seeded with production ZenHub data from RoadFlex. The backend exposes the data through query endpoints that clamp result sizes to a safe maximum, and the frontend consumes and visualizes it.
 
 ## Backend
 
