@@ -15,10 +15,10 @@ async function fetchWorkspaceIssues(workspaceId: string, afterCursor?: string) {
   }
 
   const query = `
-    query GetWorkspaceIssues($workspaceId: ID!, $after: String) {
+    query workspaceIssues($workspaceId: ID!, $after: String) {
       workspace(id: $workspaceId) {
         name
-        issues(first: 100, after: $after) {
+        issues(first: 10, after: $after) {
           totalCount
           nodes {
             id
@@ -77,37 +77,41 @@ async function main() {
   if (WORKSPACE_TOKEN) {
     let hasNextPage = true
     let after: string | undefined = undefined;
+    const entries: ZenhubIssue[] = []
     while(hasNextPage) {
-      const workspace = await fetchWorkspaceIssues(WORKSPACE_TOKEN, after);
+      const response = await fetchWorkspaceIssues(WORKSPACE_TOKEN, after);
       const workspace_name  = await Prisma.workSpace.findFirst({
         where: {
-          name: workspace?.name,
+          name: response?.name,
         },
       })
-      if (!workspace_name && workspace?.name) {
+      if (!workspace_name && response?.name) {
         await Prisma.workSpace.create({
           data: {
-            name: workspace?.name,
+            name: response?.name,
           },
         })
       }
-      const entries: ZenhubIssue[] | undefined = workspace?.issues.nodes
-      if (entries) {
-        await Prisma.zenhubIssue.createMany({
-          data: entries.map((entry) => ({
-            ...entry,
-            estimate: entry?.estimate ? entry?.estimate?.value : -1,
-            workSpaceId: workspace_name?.id
-          })),
-        })
+      if (response) {
+        const connection = response.issues;
+        entries.push(...connection.nodes);
       }
-      hasNextPage = workspace?.issues?.pageInfo?.hasNextPage ? workspace?.issues?.pageInfo?.hasNextPage : false
-      if (hasNextPage) {
-        after = workspace?.issues?.pageInfo?.endCursor ? workspace?.issues?.pageInfo?.endCursor : undefined
-      }
+
+      hasNextPage = response?.issues?.pageInfo?.hasNextPage ? response?.issues?.pageInfo?.hasNextPage : false
+      after = response?.issues?.pageInfo?.endCursor ? response?.issues?.pageInfo?.endCursor : undefined
     }
-  const all_issues = await Prisma.zenhubIssue.findMany();
-  console.log("The number of issues fetched", all_issues.length)
+    if (entries) {
+      const workspace_name  = await Prisma.workSpace.findFirst({})
+      await Prisma.zenhubIssue.createMany({
+        data: entries.map((entry) => ({
+          ...entry,
+          estimate: entry?.estimate ? entry?.estimate?.value : -1,
+          workSpaceId: workspace_name?.id
+        })),
+      })
+      const all_issues = await Prisma.zenhubIssue.findMany();
+      console.log("The number of issues fetched", all_issues.length)
+    }
   }
 }
 
