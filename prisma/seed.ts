@@ -18,7 +18,7 @@ async function fetchWorkspaceIssues(workspaceId: string, afterCursor?: string) {
     query GetWorkspaceIssues($workspaceId: ID!, $after: String) {
       workspace(id: $workspaceId) {
         name
-        issues(first: 50, after: $after) {
+        issues(first: 100, after: $after) {
           nodes {
             id
             number
@@ -106,7 +106,7 @@ async function main() {
       }
     }
   const all_issues = await Prisma.zenhubIssue.findMany();
-  console.log(all_issues.length)
+  console.log("The number of issues fetched", all_issues.length)
   }
 }
 
