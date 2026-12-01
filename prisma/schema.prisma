@@ -15,7 +15,7 @@ model WorkSpace {
 }
 
 model ZenhubIssue {
-  id          String     @id @default(cuid())
+  id          String     @id
   createdAt   DateTime   @default(now())
   number      Int
   title       String

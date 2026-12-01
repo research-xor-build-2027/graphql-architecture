@@ -30,7 +30,7 @@ export const resolvers = {
   Mutation: {
     createZenhubIssue: async (
       _: unknown,
-      { input }: { input: { number: number; title: string; state: string; estimate?: number } },
+      { input }: { input: { id: string, number: number; title: string; state: string; estimate?: number } },
     ) => {
       await prisma.zenhubIssue.create({ data: input });
       return { code: "201", message: "Zenhub issue successfully created" };

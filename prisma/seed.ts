@@ -19,6 +19,7 @@ async function fetchWorkspaceIssues(workspaceId: string, afterCursor?: string) {
       workspace(id: $workspaceId) {
         name
         issues(first: 100, after: $after) {
+          totalCount
           nodes {
             id
             number
@@ -44,7 +45,7 @@ async function fetchWorkspaceIssues(workspaceId: string, afterCursor?: string) {
         'Authorization': `Bearer ${API_TOKEN}`,
       },
       body: JSON.stringify({
-        query,
+        query: query,
         variables: {
           workspaceId,
           after: afterCursor ?? null,
