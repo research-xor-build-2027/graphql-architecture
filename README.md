@@ -1,4 +1,4 @@
-Seeded with Zenhub production dataset (from RoadFlex). The backend exposes the data through query endpoints that clamp result sizes to a safe maximum, and the frontend consumes and visualizes it.
+A full-stack data pipeline and visualization platform powered by Zenhub production data. The ingestion layer uses cursor-based API pagination to reliably fetch and build the dataset, while the backend exposes safeguarded query endpoints that clamp result sizes to ensure optimal performance. On the API layer, GraphQL Queries, Mutations, and Subscriptions were implemented to establish a clear separation of concerns between reading data, mutating server state, and streaming real-time updates to the frontend dashboard.
 
 <img width="1314" height="1020" alt="Screenshot 2026-12-01 at 7 13 14 PM" src="https://github.com/user-attachments/assets/dba3b1ba-5bba-4521-8c1b-84cb110daa3e" />
 
