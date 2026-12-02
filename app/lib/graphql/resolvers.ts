@@ -2,6 +2,8 @@ import { GraphQLScalarType, Kind } from "graphql";
 import type {
 } from "@/generated/prisma/client";
 import { prisma } from "@/app/lib/prisma";
+import { PubSub } from "graphql-subscriptions";
+const pubsub = new PubSub();
 
 const MAX_LIMIT = 200;
 const codeOk = "200"
@@ -36,8 +38,14 @@ export const resolvers = {
         createdAt: string, closedAt: string, updatedAt: string, body: string, issueType: string,
         pullRequest: boolean, estimate?: number } },
     ) => {
-      await prisma.zenhubIssue.create({ data: input });
+      const data = await prisma.zenhubIssue.create({ data: input });
+      pubsub.publish('ZENHUB_ISSUE_CREATED', { zenhubIssueCreated: data })
       return { code: codeCreated, message: "Zenhub issue successfully created" };
     },
   },
+  Subscription: {
+    zenhubIssueCreated: {
+      subscribe: () => pubsub.asyncIterableIterator(['ZENHUB_ISSUE_CREATED'])
+    }
+  }
 };

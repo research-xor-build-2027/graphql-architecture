@@ -10,6 +10,7 @@ export interface ZenhubIssue {
   updatedAt: string;
   body: string;
   issueType: string;
+  seededEntry: boolean;
 }
 
 export interface WorkspaceResponse {
@@ -34,4 +35,13 @@ export interface ZenHubResponse {
     };
   };
   errors?: Array<{ message: string }>;
+}
+
+export interface ZenhubIssueCreated {
+  zenhubIssueCreated: ZenhubIssue;
+}
+
+export interface PageProps {
+  issues: ZenhubIssue[]
+  zenhubIssueCreated?: ZenhubIssue
 }

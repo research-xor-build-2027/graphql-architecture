@@ -26,6 +26,7 @@ export const typeDefs = /* GraphQL */ `
     body: String
     issueType: String
     workSpaceId: String
+    seededData: Boolean
   }
 
   type ReadZenhubIssueOutput {
@@ -40,5 +41,9 @@ export const typeDefs = /* GraphQL */ `
 
   type Mutation {
     createZenhubIssue(input: CreateZenhubIssueInput!): CreateZenhubIssueOutput
+  }
+
+  type Subscription {
+    zenhubIssueCreated: ZenHubIssue
   }
 `;

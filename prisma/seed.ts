@@ -6,7 +6,6 @@ import { WorkspaceResponse, ZenhubIssue, ZenHubResponse } from "@/app/types";
 import "dotenv/config";
 import Bottleneck from "bottleneck";
 
-
 const ZENHUB_PUBLIC_LINK = process.env.ZENHUB_PUBLIC_LINK;
 const API_TOKEN = process.env.ZENHUB_API_TOKEN;
 const WORKSPACE_TOKEN = process.env.ZENHUB_WORKSPACE_ID
@@ -40,9 +39,6 @@ limiter.on("failed", async (error: ApiError, jobInfo) => {
 function delay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
-
-
-
 
 async function fetchZenhubIssues(identifier: string, afterCursor?: string) {
   if (!API_TOKEN) {
@@ -180,7 +176,8 @@ async function main() {
           ...entry,
           estimate: entry?.estimate ? entry?.estimate?.value : -1,
           workSpaceId: workspace_name?.id,
-          issueType: typeof entry?.issueType === "string" ? entry?.issueType : null
+          issueType: typeof entry?.issueType === "string" ? entry?.issueType : null,
+          seededEntry: true,
         })),
       })
       console.log("Workspace name", workspace_name)
@@ -196,4 +193,3 @@ main()
     process.exit(1);
   })
   .finally(() => Prisma.$disconnect());
-

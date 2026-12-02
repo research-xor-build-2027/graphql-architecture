@@ -26,4 +26,5 @@ model ZenhubIssue {
   body        String?
   issueType   String?
   workSpaceId String?
+  seededEntry  Boolean      @default(false)
 }
