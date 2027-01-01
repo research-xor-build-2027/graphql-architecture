@@ -49,7 +49,7 @@ The GraphQL API (GraphQL Yoga + Prisma on SQLite) is served from `app/api/graphq
    npm run dev
    ```
 
-   Open [http://localhost:3000](http://localhost:3000) to see the dashboard, or [http://localhost:3000/api/graphql](http://localhost:3000/api/graphql) for GraphiQL.
+   Open [http://localhost:3000](http://localhost:3000) to see the dashboard, or [http://localhost:3000/api/graphql](http://localhost:3000/api/graphql) for GraphQL.
 
 ### Scripts
 
