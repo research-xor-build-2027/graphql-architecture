@@ -1,16 +1,18 @@
 # GraphQL Architecture
 
-A full-stack data pipeline and visualization platform powered by Zenhub production data. The ingestion layer uses cursor-based API pagination to reliably fetch and build the dataset, while the backend exposes safeguarded query endpoints that clamp result sizes to ensure optimal performance. On the API layer, GraphQL Queries, Mutations, and Subscriptions were implemented to establish a clear separation of concerns between reading data, mutating server state, and streaming real-time updates to the frontend dashboard.
+A full-stack data pipeline and visualization platform powered by Zenhub production data. The ingestion layer uses cursor-based API pagination to reliably fetch and build the dataset, while the backend exposes safeguarded query endpoints that clamp result sizes to ensure optimal performance. 
+
+On the API layer, GraphQL Queries, Mutations, and Subscriptions were implemented to establish a clear separation of concerns between reading data, mutating server state, and streaming real-time updates to the frontend dashboard.
 
 <img width="1314" height="1020" alt="Screenshot 2026-12-01 at 7 13 14 PM" src="https://github.com/user-attachments/assets/dba3b1ba-5bba-4521-8c1b-84cb110daa3e" />
 
 ### Backend
 
-The GraphQL API (GraphQL Yoga + Prisma on SQLite) is served from `app/api/graphql/route.ts` at `/api/graphql`. In development, open that URL in a browser for GraphiQL.
+The GraphQL API (GraphQL Yoga + Prisma on SQLite) is served from `app/api/graphql/route.ts` at `/api/graphql`.
 
 | Operation | Field | Purpose |
 | --- | --- | --- |
-| Query | `readZenhubIssue` | Read issues (result size is clamped) |
+| Query | `readZenhubIssue` | Read issues |
 | Mutation | `createZenhubIssue(input)` | Create a new issue |
 | Subscription | `zenhubIssueCreated` | Stream newly created issues to the dashboard |
 
@@ -24,16 +26,16 @@ The GraphQL API (GraphQL Yoga + Prisma on SQLite) is served from `app/api/graphq
 1. Install dependencies (this also runs `prisma generate`):
 
    ```bash
-   npm install
+   npm install --legacy-peer-deps
    ```
 
 2. Create `.env`, run migrations, and seed the database:
 
    ```bash
-   npm run setup
+   npm run my-script
    ```
 
-   `npm run setup` copies `.env.example` to `.env` (if it doesn't exist yet), then runs `db:migrate` and `db:seed`. Seeding pulls live data from Zenhub, so add these to `.env` first:
+   `npm run my-script` pulls live data from Zenhub, so add these to `.env` first:
 
    | Variable | Description |
    | --- | --- |
@@ -41,7 +43,6 @@ The GraphQL API (GraphQL Yoga + Prisma on SQLite) is served from `app/api/graphq
    | `ZENHUB_API_TOKEN` | Zenhub API token |
    | `ZENHUB_WORKSPACE_ID` | Zenhub workspace to ingest |
    | `ZENHUB_PUBLIC_LINK` | Zenhub public link |
-   | `NEXT_PUBLIC_GRAPHQL_URL` | Optional; GraphQL endpoint for the client (defaults to `/api/graphql`) |
 
 3. Start the development server:
 
@@ -57,10 +58,6 @@ The GraphQL API (GraphQL Yoga + Prisma on SQLite) is served from `app/api/graphq
 | --- | --- |
 | `npm run dev` | Start the Next.js dev server |
 | `npm run build` / `npm start` | Production build / serve |
-| `npm run setup` | Create `.env`, migrate, and seed |
-| `npm run db:migrate` | Run Prisma migrations and regenerate the client |
-| `npm run db:seed` | Seed the database from Zenhub |
-| `npm run db:studio` | Open Prisma Studio |
 | `npm run lint` / `npm run lint-fix` | Lint / auto-fix |
 
 ### Infrastructure Choices
