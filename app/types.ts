@@ -1,3 +1,5 @@
+import { FormikProps } from "formik";
+
 export interface ZenhubIssue {
   id: string;
   number: number;
@@ -40,8 +42,22 @@ export interface ZenHubResponse {
 export interface ZenhubIssueCreated {
   zenhubIssueCreated: ZenhubIssue;
 }
-
+type IssueFormValues = {
+  number: number;
+  title: string;
+  state: string;
+  estimate: number;
+};
 export interface PageProps {
   issues: ZenhubIssue[]
+  formik: FormikProps<IssueFormValues>
   zenhubIssueCreated?: ZenhubIssue
+  loading: boolean
+}
+
+export interface CreateZenhubIssueInput {
+  number: number;
+  title: string;
+  state: string;
+  estimate?: number | null;
 }
